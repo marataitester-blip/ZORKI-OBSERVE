@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Zorki">
+    
+    <link rel="apple-touch-icon" href="https://img.icons8.com/ios-filled/180/ffffff/visible.png">
+    
+    <title>ZORKI OBSERVER</title>
+    <style>
+        :root {
+            --bg: #000000; /* Глубокий черный для OLED экранов iPhone */
+            --surface: #121212;
+            --border: #2a2a2a;
+            --text-main: #ffffff;
+            --text-dim: #888888;
+            --accent: #ffffff;
+            --danger: #ff453a; /* iOS Red */
+            --success: #32d74b; /* iOS Green */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom) 20px;
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+            -webkit-user-select: none; /* Запрет выделения текста для ощущения приложения */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            padding-bottom: 120px;
+        }
+
+        header {
+            margin-top: 40px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-top: 5px;
+        }
+
+        section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px; /* Более мягкие углы в стиле iOS */
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .check-group {
+            display: grid;
+            gap: 10px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1rem;
+            padding: 10px 0;
+            border-bottom: 0.5px solid var(--border);
+        }
+
+        .check-item:last-child { border-bottom: none; }
+
+        .check-item input {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 50%; /* Круглые чекбоксы в стиле инструментов Apple */
+            background: transparent;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .check-item input:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .check-item input:checked::after {
+            content: "✓";
+            color: var(--bg);
+            position: absolute;
+            font-size: 16px;
+            font-weight: bold;
+            left: 5px;
+            top: 0px;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-main);
+            padding: 15px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: none;
+            min-height: 100px;
+            box-sizing: border-box;
+            -webkit-user-select: text; /* Разрешить ввод текста */
+        }
+
+        /* Кнопка действия */
+        .action-btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        /* Плавающая кнопка сохранения */
+        .fab {
+            position: fixed;
+            bottom: 40px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            color: var(--bg);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            border: none;
+            font-size: 0.7rem;
+            font-weight: 800;
+            z-index: 1000;
+        }
+
+        #toast {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.9);
+            color: black;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: none;
+            z-index: 1001;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .history-item {
+            font-size: 0.9rem;
+            padding: 15px 0;
+            border-bottom: 0.5px solid var(--border);
+        }
+
+        .history-date {
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+        }
+
+        .warning-box {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 69, 58, 0.1);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast">Сохранено</div>
+
+<button class="fab" onclick="exportData()">
+    FILE
+</button>
+
+<div class="container">
+    <header>
+        <h1>ZORKI</h1>
+        <div class="subtitle">Observer Lab</div>
+    </header>
+
+    <section>
+        <h2>Состояние Продукта</h2>
+        <div class="check-group">
+            <label class="check-item">
+                <input type="checkbox" id="exists" onchange="sync()">
+                <div>Объект существует</div>
+            </label>
+            <label class="check-item">
+                <input type="checkbox" id="explainsItself" onchange="sync()">
+                <div>Понятен без слов</div>
+            </label>
+            <label class="check-item">
+                <input type="checkbox" id="invitesReturn" onchange="sync()">
+                <div>Возвращаются сами</div>
+            </label>
+        </div>
+        <div id="warn" class="warning-box" style="display: none;">
+            ⚠️ Продукт требует объяснений. Маркетинг бесполезен.
+        </div>
+    </section>
+
+    <section>
+        <h2>Состояние Человека</h2>
+        <div class="check-group">
+            <label class="check-item">
+                <input type="checkbox" id="tired" onchange="sync()">
+                <div>Человек устал</div>
+            </label>
+            <label class="check-item">
+                <input type="checkbox" id="competent" onchange="sync()">
+                <div>Человек компетентен</div>
+            </label>
+        </div>
+    </section>
+
+    <section>
+        <h2>Вопрос</h2>
+        <div style="font-size: 1.1rem; font-style: italic; border-left: 2px solid #fff; padding-left: 15px;">
+            Вернулись ли люди, когда их никто не звал?
+        </div>
+    </section>
+
+    <section>
+        <h2>Наблюдение</h2>
+        <textarea id="noteText" placeholder="Что замечено сегодня?"></textarea>
+        <button class="action-btn" onclick="addNote()">Зафиксировать</button>
+        <div id="history"></div>
+    </section>
+</div>
+
+<script>
+    const KEY_S = 'z_state';
+    const KEY_N = 'z_notes';
+
+    window.onload = () => {
+        const s = JSON.parse(localStorage.getItem(KEY_S) || '{}');
+        Object.keys(s).forEach(k => { if(document.getElementById(k)) document.getElementById(k).checked = s[k]; });
+        updateWarn();
+        renderNotes();
+    };
+
+    function sync() {
+        const s = {
+            exists: document.getElementById('exists').checked,
+            explainsItself: document.getElementById('explainsItself').checked,
+            invitesReturn: document.getElementById('invitesReturn').checked,
+            tired: document.getElementById('tired').checked,
+            competent: document.getElementById('competent').checked,
+        };
+        localStorage.setItem(KEY_S, JSON.stringify(s));
+        updateWarn();
+    }
+
+    function updateWarn() {
+        const e = document.getElementById('exists').checked;
+        const ex = document.getElementById('explainsItself').checked;
+        document.getElementById('warn').style.display = (e && !ex) ? 'block' : 'none';
+    }
+
+    function addNote() {
+        const t = document.getElementById('noteText').value.trim();
+        if(!t) return;
+        const n = JSON.parse(localStorage.getItem(KEY_N) || '[]');
+        n.unshift({ d: new Date().toLocaleString('ru-RU'), t: t });
+        localStorage.setItem(KEY_N, JSON.stringify(n));
+        document.getElementById('noteText').value = '';
+        renderNotes();
+        msg("Запись добавлена");
+    }
+
+    function renderNotes() {
+        const n = JSON.parse(localStorage.getItem(KEY_N) || '[]');
+        document.getElementById('history').innerHTML = n.map(i => `
+            <div class="history-item">
+                <div class="history-date">${i.d}</div>
+                <div>${i.t}</div>
+            </div>
+        `).join('');
+    }
+
+    function msg(text) {
+        const el = document.getElementById('toast');
+        el.textContent = text;
+        el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 2000);
+    }
+
+    function exportData() {
+        const data = `ZORKI LOG\nState: ${localStorage.getItem(KEY_S)}\nNotes: ${localStorage.getItem(KEY_N)}`;
+        const blob = new Blob([data], {type: 'text/plain'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `zorki_log_${Date.now()}.txt`;
+        a.click();
+        msg("Файл готов");
+    }
+</script>
+
+</body>
+</html>
