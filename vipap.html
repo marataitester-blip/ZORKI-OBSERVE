@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>VIPAP — шпаргалка наблюдения</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f0f0f;
+      color: #eaeaea;
+      margin: 0;
+      padding: 24px;
+      line-height: 1.6;
+    }
+    h1, h2 {
+      color: #ffffff;
+    }
+    section {
+      margin-bottom: 32px;
+      padding: 16px;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      background: #151515;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: #0f0f0f;
+      color: #eaeaea;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 8px;
+      padding: 8px 16px;
+      background: #ffffff;
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .hint {
+      color: #9a9a9a;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>VIPAP</h1>
+<p class="hint">
+  Приложение не для роста.  
+  Приложение для возвращения к себе.
+</p>
+
+<section>
+  <h2>1. Зачем существует продукт</h2>
+  <p>
+    Продукт не решает за человека.  
+    Он убирает шум и отражает выбор.
+  </p>
+</section>
+
+<section>
+  <h2>2. Кто мой пользователь</h2>
+  <ul>
+    <li>Компетентный</li>
+    <li>Самостоятельный</li>
+    <li>Устал от постоянных решений</li>
+    <li>Не ищет помощи — допускает инструмент</li>
+  </ul>
+</section>
+
+<section>
+  <h2>3. Запрещённые действия</h2>
+  <ul>
+    <li>❌ Опросы</li>
+    <li>❌ Оценки по шкале</li>
+    <li>❌ Пуши</li>
+    <li>❌ Объяснять продукт</li>
+    <li>❌ Ранняя монетизация</li>
+  </ul>
+</section>
+
+<section>
+  <h2>4. Вопрос дня</h2>
+  <p><strong>Вернулись ли люди, когда их никто не звал?</strong></p>
+</section>
+
+<section>
+  <h2>5. Наблюдение</h2>
+  <textarea id="note" placeholder="Что я заметил сегодня?"></textarea>
+  <button onclick="saveNote()">Сохранить</button>
+  <p class="hint">Никакой цензуры. Коротко. Честно.</p>
+</section>
+
+<section>
+  <h2>6. Последняя запись</h2>
+  <pre id="lastNote" class="hint"></pre>
+</section>
+
+<script>
+  const KEY = "vipap_observation";
+
+  function saveNote() {
+    const text = document.getElementById("note").value;
+    const entry = {
+      date: new Date().toLocaleString(),
+      text
+    };
+    localStorage.setItem(KEY, JSON.stringify(entry));
+    renderLast();
+    document.getElementById("note").value = "";
+  }
+
+  function renderLast() {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const entry = JSON.parse(raw);
+    document.getElementById("lastNote").textContent =
+      entry.date + "\n\n" + entry.text;
+  }
+
+  renderLast();
+</script>
+
+</body>
+</html>
